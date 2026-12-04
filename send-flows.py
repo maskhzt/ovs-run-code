@@ -5,13 +5,16 @@
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
 
+# 不是 root 就自动用 sudo 重新执行
+if os.geteuid() != 0:
+    os.execvp("sudo", ["sudo", sys.executable] + sys.argv)
+
 PORT = 5201
-RES = "/tmp/ovs-flows"
+RES = os.path.join(os.getcwd(), "results")   # 结果放在当前目录下的 results 文件夹
 
 flow_file = sys.argv[1] if len(sys.argv) > 1 else "flows.csv"
 
@@ -41,8 +44,12 @@ for line in open(flow_file):
     flows.append((src, d, rate, dur, proto))
 
 # ---------------------------------------------- 起服务端
-shutil.rmtree(RES, ignore_errors=True)
-os.makedirs(RES, exist_ok=True)
+os.makedirs(RES, exist_ok=True)      # results 不存在就自动创建
+
+# 清掉上一次运行留下的结果文件，避免和这次混在一起
+for name in os.listdir(RES):
+    if name.startswith("f") and name.endswith((".json", ".err")):
+        os.remove(os.path.join(RES, name))
 
 subprocess.run("pkill -f 'iperf3 -s'", shell=True)
 time.sleep(1)
@@ -95,5 +102,15 @@ for i, (src, d, rate, dur, proto) in enumerate(flows, 1):
     except Exception:
         print(f"{src:<6}{dip:<14}{proto:<6}{rate:>10}{'失败':>12}")
 
-print(f"\n原始结果: {RES}/f*.json   失败日志: {RES}/f*.err")
+# 用 sudo 跑时把 results 目录和里面的文件属主改回原用户
+uid, gid = os.environ.get("SUDO_UID"), os.environ.get("SUDO_GID")
+if uid and gid:
+    u, g = int(uid), int(gid)
+    os.chown(RES, u, g)
+    for name in os.listdir(RES):
+        os.chown(os.path.join(RES, name), u, g)
+
+print(f"\n结果目录: {RES}")
+print(f"  f*.json  <- iperf3 原始输出")
+print(f"  f*.err   <- 失败时的错误信息")
 #（注：内容由AI生成）
