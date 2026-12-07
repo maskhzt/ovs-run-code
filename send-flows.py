@@ -113,4 +113,3 @@ if uid and gid:
 print(f"\n结果目录: {RES}")
 print(f"  f*.json  <- iperf3 原始输出")
 print(f"  f*.err   <- 失败时的错误信息")
-#（注：内容由AI生成）

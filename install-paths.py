@@ -92,4 +92,3 @@ for line in open(path_file):
         print(f"      {cur} 出端口 {outp}")
 
 print("\n下发完成。NORMAL 流保留，ARP 和反向流量照常通。")
-#（注：内容由AI生成）

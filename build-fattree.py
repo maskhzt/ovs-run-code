@@ -104,4 +104,3 @@ print(f"""
     sudo ip netns exec h1 ping -c 3 10.0.0.{total}
     sudo ovs-appctl stp/show c1
 """)
-#（注：内容由AI生成）

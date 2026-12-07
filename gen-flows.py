@@ -33,4 +33,3 @@ with open(out, "w") as f:
 
 print(f"已生成 {out}（{num} 条流，主机 h1~h{hosts}）")
 print("\n".join(lines))
-#（注：内容由AI生成）
